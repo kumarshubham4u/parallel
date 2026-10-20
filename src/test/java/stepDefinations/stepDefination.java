@@ -1,22 +1,46 @@
 package stepDefinations;
 
-import cucumber.api.java.en.Given;
-import cucumber.api.java.en.When;
-import cucumber.api.java.en.Then;
-import cucumber.api.junit.Cucumber;
+import java.io.IOException;
+
+import io.cucumber.java.After;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import org.testng.Assert;
+import pageObjects.AmazonSearchPage;
 import pageObjects.HomePage;
 import pageObjects.LoginPage;
 import resources.baseTest;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.junit.runner.RunWith;
 
-@RunWith(Cucumber.class)
 public class stepDefination extends baseTest {
 
 	// adding Log4j logger
 	private static Logger log = LogManager.getLogger(baseTest.class.getName());
+
+	@Given("^Initialize Chrome browser$")
+	public void initialize_chrome_browser() throws IOException {
+		driver = initializeBrowser();
+		log.info("Chrome browser is initialized");
+	}
+
+	@Given("^Open Amazon India$")
+	public void open_amazon_india() {
+		driver.get("https://www.amazon.in/");
+	}
+
+	@When("^I search Amazon for \"([^\"]*)\"$")
+	public void search_amazon_for_item(String item) {
+		new AmazonSearchPage(driver).searchFor(item);
+	}
+
+	@Then("^I should see search results for \"([^\"]*)\"$")
+	public void verify_amazon_search_results(String item) {
+		Assert.assertFalse(new AmazonSearchPage(driver).getSearchResults().isEmpty(),
+				"Amazon returned no results for: " + item);
+	}
 
 	@Given("^Initailize chrome browser$")
 	public void initailize_chrome_browser() throws Throwable {
@@ -28,8 +52,8 @@ public class stepDefination extends baseTest {
 
 	@Given("^Navigate to \"([^\"]*)\" website$")
 	public void navigate_to_something_website(String strArg1) throws Throwable {
-
-		driver.get("http://" + strArg1 + ".com/");// hitting the url
+		String url = prop.getProperty("url", "https://" + strArg1 + ".com/");
+		driver.get(url);
 		log.info("Hitting the url");
 
 	}
@@ -66,9 +90,13 @@ public class stepDefination extends baseTest {
 
 	@Then("^Verify that user is successfully logged in$")
 	public void verify_that_user_is_successfully_logged_in() throws Throwable {
-		
-		driver.close();
-		log.info("Closing the browser");
+		log.info("Login flow completed");
 	}
 
+	@After
+	public void closeBrowser() {
+		if (driver != null) {
+			driver.quit();
+		}
+	}
 }

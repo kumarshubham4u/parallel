@@ -1,10 +1,13 @@
 package resources;
 
 import java.io.File;
-import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
 import java.util.Properties;
-import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.io.FileUtils;
 import org.openqa.selenium.OutputType;
@@ -17,79 +20,55 @@ import org.openqa.selenium.firefox.FirefoxOptions;
 import org.openqa.selenium.ie.InternetExplorerDriver;
 
 public class baseTest {
-	public WebDriver driver; // Defining a global WebDriver driver
+	public WebDriver driver;
 	public Properties prop;
 
 	public WebDriver initializeBrowser() throws IOException {
-
-		// Getting data from data.properties file
 		prop = new Properties();
-		FileInputStream fis = new FileInputStream(
-				System.getProperty("user.dir") + "\\src\\main\\java\\resources\\data.properties");
-		prop.load(fis);
+		try (InputStream input = getClass().getClassLoader().getResourceAsStream("data.properties")) {
+			if (input == null) {
+				throw new FileNotFoundException("data.properties was not found on the classpath");
+			}
+			prop.load(input);
+		}
 
-		// String browserName = System.getProperty("browser");// for parameterisng job
-		// in Jenkins and maven
-		String browserName = prop.getProperty("browser");
-
-		// for initializing Chrome Browser
+		String browserName = prop.getProperty("browser", "chrome").toLowerCase();
 		if (browserName.contains("chrome")) {
-			System.setProperty("webdriver.chrome.driver",
-					System.getProperty("user.dir") + "\\drivers\\chromeDriver\\chromedriver.exe");
 			ChromeOptions options = new ChromeOptions();
-			if (browserName.contains("headless")) // for using Chrome Browser in headless mode
-			{
-				options.addArguments("headless");
-			}
-
-			driver = new ChromeDriver(options);
-
-		}
-
-		// for initializing Firefox Browser
-		if (browserName.contains("firefox")) {
-
-			System.setProperty("webdriver.gecko.driver",
-					System.getProperty("user.dir") + "\\drivers\\firefoxDriver\\geckodriver.exe");
-
-			FirefoxOptions options = new FirefoxOptions();
-
 			if (browserName.contains("headless")) {
-				options.addArguments("headless");
+				options.addArguments("--headless");
 			}
-
+			driver = new ChromeDriver(options);
+		} else if (browserName.contains("firefox")) {
+			FirefoxOptions options = new FirefoxOptions();
+			if (browserName.contains("headless")) {
+				options.addArguments("--headless");
+			}
 			driver = new FirefoxDriver(options);
-
-		}
-
-		// for initializing Internet Explorer Browser
-		if (browserName.equalsIgnoreCase("IE")) {
-
-			System.setProperty("webdriver.ie.driver",
-					System.getProperty("user.dir") + "\\drivers\\internetExplorerDriver\\IEDriverServer3_4.exe");
+		} else if (browserName.equals("ie")) {
+			Path driverPath = Path.of("drivers", "internetExplorerDriver", "IEDriverServer3_4.exe")
+					.toAbsolutePath();
+			if (Files.isExecutable(driverPath)) {
+				System.setProperty("webdriver.ie.driver", driverPath.toString());
+			}
 			driver = new InternetExplorerDriver();
+		} else {
+			throw new IllegalArgumentException("Unsupported browser configured: " + browserName);
 		}
 
-		// Clearing cookies and maximising window screen
 		driver.manage().deleteAllCookies();
 		driver.manage().window().maximize();
-
-		// defining an implicit timeout
-		driver.manage().timeouts().implicitlyWait(10, TimeUnit.SECONDS);
-
-		// returning driver object to use it in test cases
-
+		driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
 		return driver;
 	}
 
 	public String getScreenshotPath(String testCaseName, WebDriver driver) throws IOException {
-
-		TakesScreenshot ts = (TakesScreenshot) driver;
-		File source = ts.getScreenshotAs(OutputType.FILE);
-		String destinationFile = System.getProperty("user.dir") + "\\reports\\" + testCaseName + ".png";
-		FileUtils.copyFile(source, new File(destinationFile));
-		return destinationFile;
-
+		TakesScreenshot screenshotDriver = (TakesScreenshot) driver;
+		File source = screenshotDriver.getScreenshotAs(OutputType.FILE);
+		Path reports = Path.of("reports");
+		Files.createDirectories(reports);
+		Path destination = reports.resolve(testCaseName + ".png").toAbsolutePath();
+		FileUtils.copyFile(source, destination.toFile());
+		return destination.toString();
 	}
-
 }

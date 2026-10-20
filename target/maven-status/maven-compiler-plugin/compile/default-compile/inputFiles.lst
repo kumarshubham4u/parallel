@@ -1,5 +1,6 @@
-C:\eclipse\parallel\src\main\java\pageObjects\HomePage.java
-C:\eclipse\parallel\src\main\java\pageObjects\LoginPage.java
-C:\eclipse\parallel\src\main\java\resources\baseTest.java
-C:\eclipse\parallel\src\main\java\resources\ExtentReporterNG.java
-C:\eclipse\parallel\src\main\java\pageObjects\ForgotPasswordPage.java
+/Users/kumarshubham/Work/Learn/parallel/src/main/java/pageObjects/AmazonSearchPage.java
+/Users/kumarshubham/Work/Learn/parallel/src/main/java/pageObjects/ForgotPasswordPage.java
+/Users/kumarshubham/Work/Learn/parallel/src/main/java/pageObjects/HomePage.java
+/Users/kumarshubham/Work/Learn/parallel/src/main/java/pageObjects/LoginPage.java
+/Users/kumarshubham/Work/Learn/parallel/src/main/java/resources/ExtentReporterNG.java
+/Users/kumarshubham/Work/Learn/parallel/src/main/java/resources/baseTest.java
