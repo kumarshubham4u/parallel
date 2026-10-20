@@ -1,4 +1,9 @@
 {
     "java.compile.nullAnalysis.mode": "automatic",
-    "java.configuration.updateBuildConfiguration": "interactive"
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "cucumberautocomplete.steps": [
+        "src/test/java/stepDefinations/**/*.java"
+    ],
+    "cucumberautocomplete.syncfeatures": "src/test/java/features/**/*.feature",
+    "cucumberautocomplete.gherkinDefinitionPart": "(Given|When|Then|And|But)\\("
 }
